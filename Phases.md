@@ -1,206 +1,251 @@
-# Step breakdowns
+Synthesizer Project Roadmap
 
-The biggest distinction is:
+Project Goal
 
-* AU (Audio Unit v2) → traditional macOS plugin architecture
-* AUv3 (Audio Unit Extension) → Apple’s newer plugin architecture, designed especially for iOS/iPadOS and also usable on macOS
+Build a synthesizer in C++ using JUCE, with the eventual goal of creating an AUv3 instrument that can be used in GarageBand and Logic Pro on iPad.
 
-If your goal is “I want to build my own synth and eventually use it inside GarageBand on my iPad/iPhone”, then AUv3 is actually the direction I’d recommend.
+The project will progress from a basic standalone synthesizer to a more capable polyphonic instrument, eventually packaged as an AUv3 plugin.
 
-The architecture is basically the same
+Architecture Goals
 
-Your synth’s DSP doesn’t fundamentally care whether it’s AU or AUv3:
+The long-term goal is to keep the synthesizer engine independent of its application or plugin wrapper.
 
-MIDI
-  ↓
-Note → Frequency
-  ↓
-Oscillator
-  ↓
-ADSR
-  ↓
-Filter
-  ↓
-Output
-
-You’d still implement:
-
-* oscillator(s)
-* MIDI note handling
-* polyphony
-* ADSR
-* filters
-* LFOs
-* parameters
-* audio rendering
-* UI
-
-The big change is how your synth is packaged and communicated with the host.
-
-With AUv3, think of it like this
-
-                    Your App
-                       │
-             ┌─────────┴─────────┐
-             │                   │
-        Standalone App       AUv3 Extension
-             │                   │
-             │                   ▼
-             │              GarageBand
-             │                   │
-             └───────┐     MIDI/audio
-                     │
-                     ▼
-                Synth Engine
-
-Your actual synthesizer engine should ideally be independent of the AUv3 wrapper.
-
-For example:
-
-```
 SynthEngine
 ├── Oscillator
 ├── Voice
 ├── VoiceManager
 ├── Envelope
 ├── Filter
-└── LFO
-```
+├── LFO
+└── Parameters
 
-Then:
+This will allow the same synthesis engine to power both a standalone application and an AUv3 plugin.
 
-```
-AUv3 Adapter
-      ↓
-SynthEngine
-```
+                 SynthEngine
+                 /         \
+                /           \
+       Standalone App     AUv3 Extension
+                              |
+                         GarageBand
 
-That architecture is useful because you can make a standalone synth app and an AUv3 plugin that share the exact same synthesis code.
+⸻
 
-JUCE can still be used
+Phase 1 — Basic Sound Generation
 
-This is where my previous answer needs a small correction.
+Status: Complete
 
-JUCE can absolutely be used to build an AUv3. You’d configure the project for the appropriate Audio Unit format rather than simply building an old-style .component Audio Unit.
+Establish the foundation of the synthesizer and understand JUCE’s audio processing lifecycle.
 
-JUCE handles much of the plugin plumbing, while you focus on:
+* [x]	Create a JUCE standalone application.
+* [x]	Configure audio input/output.
+* [x]	Implement prepareToPlay().
+* [x]	Implement getNextAudioBlock().
+* [x]	Understand sample rate and audio buffers.
+* [x]	Create a basic sine wave oscillator.
+* [x]	Generate a test tone.
 
-```
-processBlock()
-      ↓
-MIDI events
-      ↓
-Synth voices
-      ↓
-DSP
-      ↓
-audio buffer
-```
+Phase 1.5 — Basic Synth Voice
 
-And you can build the UI using JUCE as well.
+Status: Complete
 
-There’s an especially nice route for you
+Introduce the concept of a voice by combining an oscillator and amplitude envelope.
 
-Given that you’re already comfortable with programming, I’d probably structure your learning project like this:
+* [x]	Create a SynthVoice abstraction.
+* [x]	Integrate the oscillator into SynthVoice.
+* [x]	Implement an amplitude envelope.
+* [x]	Implement basic attack and release behavior.
+* [x]	Apply the envelope to the oscillator output.
 
-Phase 1 — Learn synthesis
+⸻
 
-Build a tiny standalone synth:
+Phase 2 — MIDI Input and Note Handling
 
-```
-C++ / JUCE
-     ↓
-Sine oscillator
-     ↓
-MIDI
-     ↓
-ADSR
-     ↓
-Audio
-```
+Status: Complete
 
-Don’t worry about AUv3 yet.
+Connect MIDI input to the synthesizer so that external MIDI messages can control note playback.
 
-Phase 2 — Make it polyphonic
+Phase 2.1 — MIDI Note to Frequency
 
-```
-MIDI
- ↓
+* [x]	Accept MIDI note numbers.
+* [x]	Convert MIDI note numbers to frequencies.
+* [x]	Update oscillator frequency when a note is triggered.
+
+Phase 2.2 — MIDI Message Handling
+
+* [x]	Handle MIDI Note On messages.
+* [x]	Handle MIDI Note Off messages.
+* [x]	Connect MIDI messages to SynthVoice.
+* [x]	Remove hardcoded test-note playback.
+
+Phase 2.3 — MIDI Device Input
+
+* [x]	Discover available MIDI input devices.
+* [x]	Open an available MIDI input device.
+* [x]	Start MIDI input.
+* [x]	Implement juce::MidiInputCallback.
+* [x]	Route incoming MIDI messages to the synth.
+* [x]	Trigger notes from an external MIDI source.
+* [x]	Trigger envelope release when notes are released.
+
+⸻
+
+Phase 3 — Polyphony and Voice Management
+
+Status: Not Started
+
+Move from a single-voice synthesizer to a polyphonic instrument capable of playing multiple notes simultaneously.
+
+Phase 3.1 — Multiple Voices
+
+* [ ]	Create a collection of SynthVoice instances.
+* [ ]	Introduce a VoiceManager abstraction.
+* [ ]	Assign incoming MIDI notes to available voices.
+* [ ]	Allow multiple notes to play simultaneously.
+* [ ]	Mix the output of active voices.
+
+Phase 3.2 — Note and Voice Management
+
+* [ ]	Track which MIDI note is assigned to each voice.
+* [ ]	Release the correct voice when a Note Off message arrives.
+* [ ]	Handle repeated notes.
+* [ ]	Implement basic voice allocation.
+* [ ]	Establish a maximum polyphony limit.
+* [ ]	Handle voice stealing when all voices are occupied.
+
+Phase 3.3 — MIDI and Audio Thread Safety
+
+* [ ]	Review the boundary between MIDI input callbacks and audio processing.
+* [ ]	Introduce a thread-safe mechanism for communicating MIDI events to the audio thread.
+* [ ]	Ensure voice state is updated safely during audio rendering.
+* [ ]	Avoid unnecessary allocations and blocking operations in the audio callback.
+
+⸻
+
+Phase 4 — Subtractive Synthesis
+
+Status: Not Started
+
+Expand the sound-generation capabilities by introducing additional oscillator waveforms, filtering, and modulation.
+
+Phase 4.1 — Oscillator Improvements
+
+* [ ]	Implement sawtooth waveform.
+* [ ]	Implement square waveform.
+* [ ]	Support switching between waveforms.
+* [ ]	Explore multiple oscillators per voice.
+* [ ]	Add oscillator detuning.
+
+Phase 4.2 — Filtering
+
+* [ ]	Implement a low-pass filter.
+* [ ]	Add adjustable filter cutoff.
+* [ ]	Add resonance control.
+* [ ]	Explore high-pass and band-pass filters.
+* [ ]	Integrate filtering into the signal chain.
+
+Phase 4.3 — Envelope Improvements
+
+* [ ]	Expand the amplitude envelope to full ADSR.
+* [ ]	Add adjustable attack, decay, sustain, and release.
+* [ ]	Implement a dedicated filter envelope.
+* [ ]	Connect filter envelope modulation to filter cutoff.
+
+Phase 4.4 — Modulation
+
+* [ ]	Implement an LFO.
+* [ ]	Add adjustable LFO rate.
+* [ ]	Add adjustable LFO depth.
+* [ ]	Explore pitch and filter modulation.
+
+⸻
+
+Phase 5 — Synthesizer Engine and Interface
+
+Status: Not Started
+
+Refactor the standalone application into a more complete synthesizer with a reusable engine and an interactive interface.
+
+* [ ]	Separate synthesis logic from the standalone application.
+* [ ]	Establish a dedicated SynthEngine.
+* [ ]	Define a parameter system for synthesizer controls.
+* [ ]	Create a basic synthesizer interface.
+* [ ]	Add controls for oscillator waveform and tuning.
+* [ ]	Add envelope controls.
+* [ ]	Add filter controls.
+* [ ]	Add modulation controls.
+* [ ]	Ensure UI parameter changes are communicated safely to the audio engine.
+
+⸻
+
+Phase 6 — AUv3 Plugin
+
+Status: Not Started
+
+Package the synthesizer engine as an AUv3 instrument using JUCE.
+
+* [ ]	Configure the JUCE project for AUv3.
+* [ ]	Implement the plugin processor.
+* [ ]	Connect incoming host MIDI events to SynthEngine.
+* [ ]	Route synthesizer output to the host audio buffer.
+* [ ]	Expose synthesizer parameters to the host.
+* [ ]	Implement plugin state saving and restoration.
+* [ ]	Build and validate the AUv3 instrument.
+
+⸻
+
+Phase 7 — iPad and GarageBand Integration
+
+Status: Not Started
+
+Make the synthesizer available as an instrument in GarageBand and Logic Pro on iPad.
+
+* [ ]	Configure an iOS/iPadOS build.
+* [ ]	Test AUv3 installation and discovery.
+* [ ]	Load the instrument in GarageBand.
+* [ ]	Test MIDI input from GarageBand.
+* [ ]	Verify audio output and parameter interaction.
+* [ ]	Test in Logic Pro for iPad.
+* [ ]	Refine the interface for touch interaction.
+
+⸻
+
+Long-Term Architecture
+
+The intended audio processing flow:
+
+MIDI Input
+    |
+    v
+MIDI Event Handling
+    |
+    v
 Voice Manager
- ├── Voice 1 → Oscillator → ADSR
- ├── Voice 2 → Oscillator → ADSR
- ├── Voice 3 → Oscillator → ADSR
- └── Voice 4 → Oscillator → ADSR
-             ↓
-            Mix
-```
+    |
+    +---- Voice 1
+    |       |
+    |    Oscillator
+    |       |
+    |    Envelope
+    |
+    +---- Voice 2
+    |       |
+    |    Oscillator
+    |       |
+    |    Envelope
+    |
+    +---- Voice N
+            |
+         Oscillator
+            |
+         Envelope
+            |
+            v
+          Mixer
+            |
+            v
+          Filter
+            |
+            v
+       Audio Output
 
-This is where it starts becoming a real synthesizer.
-
-Phase 3 — Add subtractive synthesis
-
-```
-Oscillator
-    ↓
-Mixer
-    ↓
-Filter ← Filter Envelope
-    ↓
-Amp Envelope
-    ↓
-Output
-```
-
-Add:
-
-* saw
-* square
-* sine
-* oscillator detuning
-* cutoff
-* resonance
-* ADSR
-* LFO
-
-Phase 4 — Build AUv3
-
-Now wrap your SynthEngine as an AUv3 instrument.
-
-                  ┌── Standalone App
-                  │
-SynthEngine ──────┤
-                  │
-                  └── AUv3 Extension
-                            ↓
-                       GarageBand
-
-Phase 5 — Put it on your iPad
-
-This is where AUv3 becomes particularly cool.
-
-You could have your own synth sitting alongside Apple’s instruments in GarageBand, with your own interface:
-
-GarageBand
-     │
-     ├── Piano
-     ├── Drums
-     ├── Bass
-     └── YourSynth AUv3  ← yours
-
-And because you’re interested in Logic Pro on iPad, there’s an even bigger payoff: the same AUv3 concept can be used in Logic Pro for iPad as well.
-
-One thing I’d change from my previous recommendation
-
-If iPad is the ultimate target, I wouldn’t spend much time learning the old AUv2 architecture first.
-
-I’d go:
-
-C++ → JUCE → basic synth → AUv3
-
-rather than:
-
-C++ → AUv2 → AUv3
-
-The DSP concepts are what you really want to learn. AUv3 is mostly the packaging/host integration layer around that DSP.
-
-And honestly, building a little AUv3 synth that you can actually open in GarageBand or Logic on your iPad would be a fantastic programming/music project. It combines the software engineering stuff you already know with the music-production side you’ve been exploring.
+The goal is to build a reusable synthesis engine that can eventually be hosted by both a standalone JUCE application and an AUv3 plugin.
