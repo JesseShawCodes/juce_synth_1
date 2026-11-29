@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<JUCERPROJECT id="YlOjdu" name="Juce_synth" projectType="guiapp" useAppConfig="0"
-              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
+<JUCERPROJECT id="YlOjdu" name="Juce_synth" projectType="audioplug" useAppConfig="0"
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" pluginCharacteristicsValue="pluginIsSynth"
+              pluginFormats="buildAU,buildStandalone">
   <MAINGROUP id="FyOL96" name="Juce_synth">
     <GROUP id="{5A7F4AE8-6384-0E69-15DB-F1667D0722C0}" name="Source">
       <FILE id="HQ9mV4" name="VoiceManager.cpp" compile="1" resource="0"
