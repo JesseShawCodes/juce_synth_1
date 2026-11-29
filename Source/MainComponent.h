@@ -1,7 +1,7 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "SynthVoice.h"
+#include "VoiceManager.h"
 
 class MainComponent : public juce::AudioAppComponent, public juce::MidiInputCallback
 {
@@ -39,7 +39,7 @@ private:
         juce::MidiInput* source,
         const juce::MidiMessage& message) override;
     
-    SynthVoice voice;
+    VoiceManager voiceManager;
     
     std::unique_ptr<juce::MidiInput> midiInput;
 
