@@ -133,7 +133,7 @@ void MainComponent::handleMidiMessage(
     }
     else if (message.isNoteOff())
     {
-        voice.noteOff();
+        voiceManager.noteOff();
     }
 }
 
