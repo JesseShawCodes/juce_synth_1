@@ -61,7 +61,7 @@ void MainComponent::prepareToPlay (int samplesPerBlockExpected, double sampleRat
 
     // For more details, see the help for AudioProcessor::prepareToPlay()
     
-    voice.prepareToPlay(sampleRate);
+    voiceManager.prepareToPlay(sampleRate);
 }
 
 void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& bufferToFill)
@@ -81,7 +81,7 @@ void MainComponent::getNextAudioBlock (const juce::AudioSourceChannelInfo& buffe
          ++sample)
     {
         const float outputSample =
-        voice.getNextSample();
+        voiceManager.getNextSample();
         
         for (int channel = 0;
              channel < buffer->getNumChannels();
@@ -129,7 +129,7 @@ void MainComponent::handleMidiMessage(
     {
         const int midiNote = message.getNoteNumber();
         
-        voice.noteOn(midiNote);
+        voiceManager.noteOn(midiNote);
     }
     else if (message.isNoteOff())
     {
