@@ -4,6 +4,9 @@
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="FyOL96" name="Juce_synth">
     <GROUP id="{5A7F4AE8-6384-0E69-15DB-F1667D0722C0}" name="Source">
+      <FILE id="HQ9mV4" name="VoiceManager.cpp" compile="1" resource="0"
+            file="Source/VoiceManager.cpp"/>
+      <FILE id="aiBHGm" name="VoiceManager.h" compile="0" resource="0" file="Source/VoiceManager.h"/>
       <FILE id="U1TZeu" name="SineOscillator.h" compile="0" resource="0"
             file="Source/SineOscillator.h"/>
       <FILE id="E3KAC0" name="SineOscillator.cpp" compile="1" resource="0"
